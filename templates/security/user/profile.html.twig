@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+
+
+    <div class="formContainer">
+        
+        <div id="profile">
+            <div class="container">
+                <div class="column">
+                    <div id="error">
+                    </div>
+                </div>
+                <div class="column">
+                    <h2>
+                       
+                        <img class="profile-img-cover" src="{{ asset('images/user/' ~ data.username ~ '.jpeg') }}" alt="" data-tippy-content="<p>Profilový obrázek</p>" onerror="this.src='{{ asset('images/user/def.png') }}';">
+                        </a><br>
+                        {{ data.username }}
+                    </h2>
+                    <div class="twoContainer">
+                        <div class="pass">
+
+                       
+                            {% for message in app.flashes('error') %}
+                                <div style="color: #ff6b6b; margin-bottom: 10px;">{{ message }}</div>
+                            {% endfor %}
+                            {% for message in app.flashes('success') %}
+                                <div style="color: #51cf66; margin-bottom: 10px;">{{ message }}</div>
+                            {% endfor %}
+                            <a id="btn-toggle-password">
+                                <img alt=""class="fa-solid fa-lock icon" style="cursor:pointer" data-tippy-content="<p>Heslo</p>"><br>
+                                Změnit heslo
+                            </a>
+                       
+                            <form id="password-form" action="{{ path('profile_change_password') }}" method="POST" style="display: none; margin-top: 15px;">
+                                <input type="password" name="old_password" placeholder="Současné heslo" required><br>
+                                <input type="password" name="new_password" placeholder="Nové heslo" required><br>
+                                <input type="password" name="confirm_password" placeholder="Nové heslo znovu" required><br>
+                                <button type="submit">Uložit heslo</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="column"></div>
+            </div>
+        </div>
+    </div>
+    <script src="https://unpkg.com/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://unpkg.com/tippy.js@6.3.1/dist/tippy-bundle.umd.min.js"></script>
+    <script>
+        $("#btn-toggle-password").on("click", function () {
+            $("#password-form").slideToggle(200);
+        });
+    </script>
+{% endblock %}

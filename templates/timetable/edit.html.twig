@@ -1,0 +1,229 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="registerContainer">
+        <div class="subjects">
+            <h1>
+                Náhled
+            </h1>
+            <table class="rozvrh-tabulka">
+                <thead>
+                    <th></th>
+                    {% for h in hodiny %}
+                        <th class="">
+                            <strong>{{ h.poradi }}. hodina<br></strong>
+                         
+                            <small>{{ h.zacatek|date('H:i') }}
+                                -
+                                {{ h.konec|date('H:i') }}</small>
+                     
+                        </th>
+                    {% endfor %}
+                </thead>
+                {% for denId, denNazev in nazvyDnu %}
+            
+                    <tr>
+            
+                        <td>
+                            {{ denNazev }}
+                        </td>
+
+        
+                        {% for poradi in 0..13 %}
+                            {% set cell = matrix[denId][poradi] %}
+                    
+                            {% if cell is null %}
+                       
+                                <td data-day="{{ denId }}" data-block="{{ poradi }}"></td>
+                            {% elseif not cell.skip %}
+                                {% set lesson = cell.lesson %}
+                                {% set isPrednaska = (lesson.type == 'Přednáška') %}
+                        
+                                <td colspan="{{ cell.span }}" data-day="{{ denId }}" data-block="{{ poradi }}">
+                                    <div class="lesson-card  {{ isPrednaska ? "prednaska" : "cviceni" }} drag" data-index="{{ cell.index }} "draggable="true" data-id="{{ cell.lesson.id }}">
+                                        <div class="lesson-title"><span class="shortName">{{ cell.lesson.name }}</span></div>
+                                        <div class="lesson-time">{{ isPrednaska ? "<small>Nepovinné</small>" : "<strong>Povinné</strong>" }}</div>
+                                        <div class="lesson-meta">
+                                            
+                                            <a href="https://nav.vspj.cz" class="rozvrh"><strong>{{ cell.lesson.room }}</strong></a> · {{ cell.lesson.teacher }}
+                                        </div>
+                                        <div class="actions">
+                                            <a class="btn-edit"><i class="fa-regular fa-pen-to-square sm-icon"></i></a><a class="delete"><img src="" class="fa-solid fa-trash sm-icon"></a>
+                                        </div>
+                                       
+                                    </div>
+                                </td>
+                            {% endif %}
+
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div class="guide">
+            <h1>Návod</h1>
+            <div align="justify">
+                <p>- Po kliknutí na ikonu tužky u vybrané hodiny se ti zobrazí pole, která můžeš upravit podle potřeby.</p><br>
+                <p>- Až budeš s úpravou spokojen/a, klikni na fajfku a hodina se uloží do databáze</p><br>
+                <p>- Pokud chceš upravit čas nebo den hodiny, jednoduše hodinu přetáhni myší na požadované místo v tabulce, změna se uloží sama <b>(na menších zařízeních tato funkce nefunguje)</b></p>
+                <br><p>- Pokud chceš hodinu smazat, klikni na ikonu koše. Zobrazí se potvrzovací okno a po potvrzení se hodina smaže</p>
+            </div>
+        </div>
+    </div>
+    <script>
+    let lessons = {{ lessons| raw }}
+        $(document).on("click", ".btn-edit", function () {
+            const $card = $(this).closest(".lesson-card");
+            const idx = $card.data("index");
+            const lesson = lessons[Number(idx)];
+           
+            $card.addClass("isEditing");
+            $card.html(`
+        <input type="text" class="edit-name" value="${lesson.name}" placeholder="Zkratka v rozvrhu">
+        <input type="text" class="edit-longName" value="${lesson.longName ?? ""}" placeholder="Název předmětu">
+        <div class="edit-type">
+            <label>
+                <input type="radio" name="type-${idx}" value="Přednáška" ${lesson.type === "Přednáška" ? "checked" : ""}> Př
+            </label>
+            <label>
+                <input type="radio" name="type-${idx}" value="Cvičení" ${lesson.type === "Cvičení" ? "checked" : ""}> Cvi
+            </label>
+        </div>
+        <input type="text" class="edit-room" value="${lesson.room}" placeholder="Místnost">
+        <input type="text" class="edit-teacher" value="${lesson.teacher}" placeholder="Učitel">
+        <input type="text" class="edit-moodle" value="${lesson.moodle ?? ""}" placeholder="Moodle">
+       <i class="fa-solid fa-check btn-save"></i>  
+    `);
+        });
+        $(document).on("click", ".btn-save", function () {
+            const $card = $(this).closest(".lesson-card");
+            const idx = $card.data("index");
+            const lesson = lessons[Number(idx)];
+            const novyNazev = $card.find(".edit-name").val().trim();
+            const novyTyp = $card.find(`input[name="type-${idx}"]:checked`).val();
+            const novaMistnost = $card.find(".edit-room").val().trim();
+            const novyUcitel = $card.find(".edit-teacher").val().trim();
+            const novyDlouhyNazev = $card.find(".edit-longName").val().trim() ?? null;
+            const novyMoodle = $card.find(".edit-moodle").val().trim() ?? null;
+
+
+            $.ajax({
+                url: '{{ path("lesson_save") }}',
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    id: lesson.id,
+                    name: novyNazev,
+                    longName: novyDlouhyNazev ?? null,
+                    type: novyTyp,
+                    room: novaMistnost,
+                    teacher: novyUcitel,
+                    moodle: novyMoodle ?? null
+                }),
+                success: function () {
+
+                    window.location.reload()
+
+                },
+                error: function (xhr) {
+                    alert("Nepodařilo se uložit změnu: " + xhr.responseText);
+                },
+            });
+        });
+        $(".delete").click(function (e) {
+            if (confirm("Opravdu chcete tento záznam smazat??")) {
+
+                const $card = $(this).closest(".lesson-card");
+                const idx = $card.data("index");
+                const url = `/timetable/lesson/delete/${lessons[idx].id}`
+                console.log(url)
+                $.ajax({
+                    url: url,
+                    type: "DELETE",
+                    success: function () {
+
+                        window.location.reload()
+
+                    },
+                    error: function (xhr) {
+                        alert(`Nepodařilo se smazat hodinu` + xhr.responseText);
+                    },
+                });
+
+            }
+        });
+
+        /* ČERNÁ MAGIE */
+        let draggedLessonId = null;
+
+
+        $(document).on('dragstart', '.lesson-card', function (e) {
+
+            if ($(this).hasClass('isEditing')) {
+                e.preventDefault();
+                return;
+            }
+
+            draggedLessonId = $(this).data('id');
+            e.originalEvent.dataTransfer.setData('text/plain', draggedLessonId);
+            $(this).addClass('dragging');
+        });
+
+
+        $(document).on('dragend', '.lesson-card', function () {
+            $(this).removeClass('dragging');
+            $('td.drop-hover').removeClass('drop-hover');
+            draggedLessonId = null;
+        });
+
+
+        $(document).on('dragover', 'td[data-day]', function (e) {
+            const $existing = $(this).find('.lesson-card');
+            if ($existing.length > 0 && $existing.data('id') !== draggedLessonId) {
+        return;
+    }
+            e.preventDefault();
+            $(this).addClass('drop-hover');
+
+        });
+
+        $(document).on('dragleave', 'td[data-day]', function () {
+            $(this).removeClass('drop-hover');
+        });
+
+
+        $(document).on('drop', 'td[data-day]', function (e) {
+            e.preventDefault();
+            $(this).removeClass('drop-hover');
+
+            if (!draggedLessonId) return;
+
+            const newDay = $(this).data('day');
+           let newStartBlock = parseInt($(this).data('block'), 10);
+const colspan = parseInt($(this).attr('colspan') || 1, 10);
+    if (colspan > 1) {
+        const rect = this.getBoundingClientRect();
+        const clickX = e.originalEvent.clientX - rect.left;
+        const blockOffset = Math.min(colspan - 1, Math.max(0, Math.floor(clickX / (rect.width / colspan))));
+        newStartBlock += blockOffset;
+        console.log('data-block:', $(this).data('block'), '| colspan:', colspan, '| vysledek:', newStartBlock);
+    }
+            $.ajax({
+                url: '{{ path("lesson_move") }}',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    id: draggedLessonId,
+                    day: newDay,
+                    startBlock: newStartBlock
+                }),
+                success: function () {
+                    location.reload();
+                },
+                error: function (xhr) {
+                    alert('Nepodařilo se přesunout hodinu: ' + (xhr.responseJSON?.error || xhr.responseText));
+                }
+            });
+        });
+</script>
+{% endblock %}

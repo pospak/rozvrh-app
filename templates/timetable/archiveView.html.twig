@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="registerContainer">
+        <div class="subjects">
+            <h1>
+                {{ timetable.name }} - Archiv
+            </h1>
+            <table class="rozvrh-tabulka">
+                <thead>
+                    <th></th>
+                    {% for h in hodiny %}
+                        <th class="">
+                            <strong>{{ h.poradi }}. hodina<br></strong>
+                         
+                            <small>{{ h.zacatek|date('H:i') }}
+                                -
+                                {{ h.konec|date('H:i') }}</small>
+                     
+                        </th>
+                    {% endfor %}
+                </thead>
+                {% for denId, denNazev in nazvyDnu %}
+            
+                    <tr>
+            
+                        <td>
+                            {{ denNazev }}
+                        </td>
+
+        
+                        {% for poradi in 0..13 %}
+                            {% set cell = matrix[denId][poradi] %}
+                    
+                            {% if cell is null %}
+                       
+                                <td></td>
+                            {% elseif not cell.skip %}
+                                {% set lesson = cell.lesson %}
+                                {% set isPrednaska = (lesson.type == 'Přednáška') %}
+                        
+                                <td colspan="{{ cell.span }}">
+                                    <div class="lesson-card  {{ isPrednaska ? "prednaska" : "cviceni" }}">
+                                        <div class="lesson-title">{{ cell.lesson.name }}</div>
+                                        <div class="lesson-time">{{ isPrednaska ? "<small>Nepovinné</small>" : "<strong>Povinné</strong>" }}</div>
+                                        <div class="lesson-meta">
+                                            <a href="https://nav.vspj.cz" class="rozvrh"><strong>{{ cell.lesson.room }}</strong></a> · {{ cell.lesson.teacher }}
+                                        </div>
+                                        
+                                    </div>
+                                </td>
+                            {% endif %}
+
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+    
+{% endblock %}

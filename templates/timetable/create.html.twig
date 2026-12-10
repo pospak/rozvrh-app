@@ -1,0 +1,170 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="registerContainer">
+        <div class="subjects">
+            <table class="rozvrh-tabulka fullView">
+                <thead>
+                    <th></th>
+                    {% for h in hodiny %}
+                        <th class="">
+                            <strong>{{ h.poradi }}. hodina<br></strong>
+                         
+                            <small>{{ h.zacatek|date('H:i') }}
+                                -
+                                {{ h.konec|date('H:i') }}</small>
+                     
+                        </th>
+                    {% endfor %}
+                </thead>
+                {% for denId, denNazev in nazvyDnu %}
+            
+                    <tr>
+            
+                        <td>
+                            {{ denNazev }}
+                        </td>
+
+        
+                        {% for poradi in 0..13 %}
+                            {% set cell = matrix[denId][poradi] %}
+                    
+                            {% if cell is null %}
+                       
+                                <td></td>
+                            {% elseif not cell.skip %}
+                                {% set lesson = cell.lesson %}
+                                {% set isPrednaska = (lesson.type == 'Přednáška') %}
+                        
+                                <td colspan="{{ cell.span }}">
+                                    <div class="lesson-card  {{ isPrednaska ? "prednaska" : "cviceni" }}">
+                                        <div class="lesson-title">{{ cell.lesson.name }}</div>
+                                        <div class="lesson-time">{{ isPrednaska ? "<small>Nepovinné</small>" : "<strong>Povinné</strong>" }}</div>
+                                        <div class="lesson-meta">
+                                            <a href="https://nav.vspj.cz" class="rozvrh"><strong>{{ cell.lesson.room }}</strong></a> · {{ cell.lesson.teacher }}
+                                        </div>
+                                        
+                                    </div>
+                                </td>
+                            {% endif %}
+
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+        
+        <div class="guide-form">
+            <div class="formConatainer">
+
+                {{ form_start(form) }}
+                <div class="tooltip">
+                </div>
+                <h1>Vytvořit nový rozvrh / přidat předměty</h1>
+                <b>
+                    Vyplň si předměty do formuláře níže, nebo je <a href="{{ path("timetable_import") }}">importuj ze školního IS</a>
+                </b><br><br>
+                <div data-tippy-content="Povinný údaj - zobrazí se v rozvrhu">
+                    *{{ form_label(form.name) }}<br>
+                    {{ form_widget(form.name) }}<br><br>
+                </div>
+                <div data-tippy-content="Nepovinný údaj - pokud je vyplněno, zobrazí se po najetí myší na hodinu v rozvrhu">
+                    {{ form_label(form.longName) }}<br>
+                    {{ form_widget(form.longName) }}<br><br>
+                </div>
+                
+                <div data-tippy-content="Povinný údaj - podle typu výuky jsou hodiny barevně odlišeny">
+                    *{{ form_label(form.type) }}<br>
+                    {{ form_widget(form.type) }}<br><br>
+                </div>
+                
+                <div data-tippy-content="Povinný údaj">
+                    *{{ form_label(form.dayOfWeek) }}<br>
+                    {{ form_widget(form.dayOfWeek) }}<br><br>
+                </div>
+                <div data-tippy-content="Povinný údaj">
+                    *{{ form_label(form.room) }}<br>
+                    {{ form_widget(form.room) }}<br><br>
+                </div>
+                <div data-tippy-content="Povinný údaj">
+                    *{{ form_label(form.teacher) }}<br>
+                    {{ form_widget(form.teacher) }} <br><br>
+                </div>
+                <div data-tippy-content="Nepovinný údaj - pokud je vyplněn, na Moodle se půjde dostat proklikem z rozvrhu">
+                    {{ form_label(form.moodle) }} <br>
+                    {{ form_widget(form.moodle) }}<br><br>
+                </div>
+                <div data-tippy-content="Nepovinný údaj - <b>pokud tohle zaškrtneš, hodina se po proběhnutí sama smaže</b>">
+                    {{ form_label(form.temporary) }}
+                                    {{ form_widget(form.temporary) }}<br><br>
+                </div>
+                
+
+                {{ form_label(form.vybraneHodiny) }}<br>
+                
+                
+                <div class="hodiny-grid">
+                    {% for hodinaCheckbox in form.vybraneHodiny %}
+                        <div class="hodina-item tooltip">
+                            {{ form_widget(hodinaCheckbox, {'attr': {'class': 'hodina-input'}}) }}
+                            {{ form_label(hodinaCheckbox, null, {'label_attr': {'class': 'hodina-btn'}}) }}
+                            <div class="legenda">
+                                {{ hodinaCheckbox.vars.attr.title }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <button type="submit">
+                    Uložit do rozvrhu
+                </button><br>
+                <i>
+                    Pole označené * jsou nutné vyplnit!
+                </i>
+                {{ form_end(form) }}
+
+            </div>
+        </div>
+       
+        <div class="smallView">
+            <div class="subjects">
+                <h1>
+                    Náhled
+                </h1>
+                {% for denId, denNazev in nazvyDnu %}
+
+      
+                    
+                
+                    <h2>{{ denNazev }}</h2>
+                    {% for poradi in 0..13 %}
+                        {% set cell = matrix[denId][poradi] %}
+                        {% if cell is not null and not cell.skip %}
+                            {% set lesson = cell.lesson %}
+                            {% set isPrednaska = (lesson.type == 'Přednáška') %}
+                                 
+                            <a href="{{ cell.lesson.moodle ?? '' }}">
+               
+                                <div
+                                    class="lesson-card  {{ isPrednaska ? "prednaska" : "cviceni" }}"
+                                    data-fullname="{{ cell.lesson.longName ?? '' }}"
+                                >
+                               
+                                
+                                    <div class="lesson-title">{{ cell.lesson.name }}</div>
+                                    <div class="lesson-time">{{ lesson.timeStart|date("H:i") }} - {{ lesson.timeEnd|date("H:i") }}</div>
+                                    <div class="lesson-meta">
+                                        <a href="https://nav.vspj.cz" class="rozvrh"><strong>{{ cell.lesson.room }}</strong></a> · {{ cell.lesson.teacher }}
+                                    </div>
+                                </div>   
+                            </a>
+                                    
+                    
+                        {% endif %}
+
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

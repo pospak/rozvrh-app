@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+   
+    <div class="cardsContainer">
+        
+        <div class="card">
+            <b>
+                Jméno
+            </b>
+        
+            <p>
+                {{ name }}
+            </p>
+        </div>
+        <div class="card">
+            <b>
+                Osobní email
+            </b> 
+       
+            <p>
+                {{ personal }}
+            </p>
+        </div>
+        <div class="card">
+            <b>
+                Školní email
+            </b> 
+       
+            <p>
+                {{ school }}
+            </p>
+        </div>
+        <div class="card">
+            <b>
+                Telefon
+            </b>
+    
+            <p>
+                {{ phone }}
+            </p>
+        </div>
+    </div>
+{% endblock %}

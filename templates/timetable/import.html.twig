@@ -1,0 +1,192 @@
+{% extends 'base.html.twig' %}
+
+{% block script %}
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>      
+{% endblock %}
+
+{% block body %}
+
+    <div class="registerContainer">
+        <div class="subjects">
+            <h1>
+                Náhled
+            </h1>
+            <table class="rozvrh-tabulka">
+                <thead>
+                    <th></th>
+                    {% for h in hodiny %}
+                        <th class="">
+                            <strong>{{ h.poradi }}. hodina<br></strong>
+                         
+                            <small>{{ h.zacatek|date('H:i') }}
+                                -
+                                {{ h.konec|date('H:i') }}</small>
+                     
+                        </th>
+                    {% endfor %}
+                </thead>
+                <tbody>
+                    {% for denId, denNazev in nazvyDnu %}
+          
+                        <tr class="row">
+            
+                            <th>
+                                {{ denNazev }}
+                            </th>
+
+        
+                            {% for poradi in 0..13 %}
+                                {% set cell = matrix[denId][poradi] %}
+                    
+                                {% if cell is null %}
+                       
+                                    <td></td>
+                                {% elseif not cell.skip %}
+                                    {% set lesson = cell.lesson %}
+                                    {% set isPrednaska = (lesson.type == 'Přednáška') %}
+                        
+                                    <td colspan="{{ cell.span }}">
+                                        <div class="lesson-card  {{ isPrednaska ? "prednaska" : "cviceni" }}" data-index="{{ cell.index }}">
+                                            <div class="lesson-title"><span class="shortName">{{ cell.lesson.shortName }}</span></div>
+                                            <div class="lesson-time">{{ isPrednaska ? "<small>Nepovinné</small>" : "<strong>Povinné</strong>" }}</div>
+                                            <div class="lesson-meta">
+                                            
+                                                <a href="https://nav.vspj.cz" class="rozvrh"><strong>{{ cell.lesson.room }}</strong></a> · {{ cell.lesson.teacher }}
+                                            </div>
+                                            <i class="fa-regular fa-pen-to-square btn-edit"></i>
+                                        </div>
+                                    </td>
+                                {% endif %}
+
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p>*Importované předměty v této tabulce zůstanou, dokud <b>nepotvrdíš změny</b>, <b>neodhlásíš se</b>, nebo je <b><a id="clear">nevymažeš ručně</a></b>.</p>
+            <button type="submit" id="done">Potvrdit</button>
+            
+        </div>
+
+        <div class="guide">
+            <h1>
+                Návod
+            </h1>
+            {# Na moji obranu - už jsem viděl i horší varianty :D #}
+            <div align="justify">
+                <p>- Přetáhni si do záložky v prohlížeči tento odkaz: <a href="javascript:(function(){const s = document.createElement('script');s.src = 'https://rozvrh.pospak.me{{ asset("/scripts/importData.js") }}';document.body.appendChild(s);})();">🔻Importovat</a></p>
+                <p>- Přejdi na stránku rozvrhu ve <a href="https://is.vspj.cz">školním IS </a> (Rozvrh -> Můj rozvrh)</p>
+                <p>- Klikni na záložku v prohlížeči</p>
+                <p>- Zkontroluj nalezené předměty v tabulce v levé části této stránky</p>
+                <p>- Uprav případné chyby přímo v mřížce</p>
+                <p><b>- Pokud chceš, přidej si k předmětům odkaz na Moodle</b> (pokud si odkaz přidáš, bude fungovat proklik z rozvrhu na hlavní stránce)</p>
+                <p>- Potvrď import tlačítkem <b>Potvrdit</b></p>
+                <p><i>*Pokud jsou 2 hodiny v jednom termínu, naimportuje se vždy pouze <b>cvičení</b>, jelikož má povinnou účast</i></p>
+            </div>
+            
+           
+        </div>
+    </div>
+    <script >
+        const STORAGE_KEY = "lessons";
+        {% if lessons is not null %}
+            var lessons = {{ lessons|raw }}
+            localStorage.setItem(STORAGE_KEY,JSON.stringify(lessons))
+        
+        {% else %}
+    const savedData = localStorage.getItem(STORAGE_KEY);
+
+ 
+    if (savedData && savedData !== '[]') {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ path("timetable_import", {hasData: "true"}) }}';
+
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'timetable';
+        input.value = savedData;
+
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    }
+{% endif %}
+
+$("#done").click(function () {
+    $.ajax({
+        url: '{{ path("timetable_save") }}',
+        type: "POST",
+        contentType: "application/json",
+        data: JSON.stringify({ lessons: lessons
+         }), 
+        success: function (response) {
+            if (response.redirect) {
+            localStorage.removeItem("lessons");
+            window.location.href = response.redirect;
+            }
+        },
+        error: function (xhr) {
+            alert("Něco se pokazilo: " + xhr.responseText);
+        },
+    });
+});
+
+$(document).on("click", ".btn-edit", function () {
+    const $card = $(this).closest(".lesson-card");
+    const idx = $card.data("index");
+    const lesson = lessons[idx];
+$card.addClass("isEditing");
+
+    $card.html(`
+        <input type="text" class="edit-name" value="${lesson.shortName}">
+        <input type="text" class="edit-longName" value="${lesson.name}" placeholder="Celý název předmětu (není povinný)">
+        <div class="edit-type">
+            <label>
+                <input type="radio" name="type-${idx}" value="Přednáška" ${lesson.type === "Přednáška" ? "checked" : ""}> Př
+            </label>
+            <label>
+                <input type="radio" name="type-${idx}" value="Cvičení" ${lesson.type === "Cvičení" ? "checked" : ""}> Cvi
+            </label>
+        </div>
+        <input type="text" class="edit-room" value="${lesson.room}" placeholder="Místnost">
+        <input type="text" class="edit-teacher" value="${lesson.teacher}" placeholder="Učitel">
+        <input type="text" class="edit-moodle" value="${lesson.moodle ?? ""}"placeholder="Odkaz na moodle (není povinný)">
+       <i class="fa-solid fa-check btn-save"></i>  
+    `);
+});
+$(document).on("click", ".btn-save", function () {
+    const $card = $(this).closest(".lesson-card");
+    const idx = $card.data("index");
+    const lesson = lessons[idx];
+
+    lesson.shortName = $card.find(".edit-name").val().trim();
+    lesson.name = $card.find(".edit-longName").val().trim();
+    lesson.type = $card.find(`input[name="type-${idx}"]:checked`).val();
+    lesson.room = $card.find(".edit-room").val().trim();
+    lesson.teacher = $card.find(".edit-teacher").val().trim();
+    lesson.moodle = $card.find(".edit-moodle").val().trim();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(lessons));
+    const isPrednaska = lesson.type === "Přednáška"
+
+    // Změníme barvu karty podle novýho typu
+    // $card
+    //     .removeClass("prednaska cviceni")
+    //     .addClass(lesson.type === "Cvičení" ? "cviceni" : "prednaska");
+
+    // // Vrátíme zpátky statický zobrazení
+    // $card.html(`
+    //     <div class="lesson-title"><span class="shortName" style="${showFullNames ? 'display:none;' : ''}">${lesson.shortName}</span>
+    //         <span class="fullName" style="${showFullNames ? '' : 'display:none;'}">${lesson.name}</span></div>
+    //     <div class="lesson-time">${isPrednaska ? "<small>Nepovinné</small>" : "<strong>Povinné</strong>"}</div>
+    //     <div class="lesson-meta">
+    //         <strong>${lesson.room}</strong> · ${lesson.teacher}
+    //     </div>
+    //    <i class="fa-regular fa-pen-to-square btn-edit"></i>
+    // `);
+    window.location.reload()
+});
+    </script>
+    <script src="{{asset("/scripts/clearData.js")}}"></script>
+    
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Dokončení profilu</h1>
+    <p>Ve vašem profilu chybí některá data, která je potřeba doplnit, než budete pokračovat na stránku profilu.</p>
+    <div class="form-container">
+        {{ form_start(form) }}
+
+        {{ form_label(form.fullName) }}<br>
+        {{ form_widget(form.fullName) }}<br>
+
+        {{ form_label(form.email) }}<br>
+        {{ form_widget(form.email) }}<br>
+
+        <button type="submit">
+            Uložit
+        </button>
+
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

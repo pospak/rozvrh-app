@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+
+
+	<div class="formContainer">
+		
+		{% if error %}
+			<div style="color: red; margin-bottom: 10px;">
+				{{ error.messageKey|trans(error.messageData, 'security') }}
+			</div>
+		{% endif %}
+		<form method="post" action="{{ path('app_login') }}">
+			<h1>Přihlásit se</h1>
+			<label for="username">Uživatelské jméno</label><br>
+			<input type="text" name="_username" id="" value="{{ last_username }}" placeholder="např.: novako07"><br>
+			<label for="password">Heslo</label><br>
+			<input type="password" name="_password" id=""><br>
+			<input type="submit" name="submit" value="Přihlásit se">
+			<input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+			<p>Jsi tu nový? <a href="{{ path("app_register") }}">Zaregistruj se</a></p>
+		</form>
+	</div>
+	
+	
+{% endblock %}

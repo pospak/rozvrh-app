@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="cardsContainer">
+        {% for timetable in timetables %}
+            <a href="{{ path("timetable_archive_view", {id: timetable.id}) }}">
+                <div class="card">
+                    <p>
+                        {{ timetable.name }}
+                    </p>
+                </div>
+            </a>
+        {% endfor %}
+       
+
+    </div>
+{% endblock %}

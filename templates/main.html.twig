@@ -1,0 +1,210 @@
+{% extends "base.html.twig" %}
+{% block body %}
+    <div id="lesson-tooltip">
+    </div>
+    <div class="registerContainer">
+        <div class="subjects">
+            <h1>Aktuální rozvrh</h1>
+            <table class="rozvrh-tabulka fullView">
+                <thead>
+                    <th></th>
+                    {% for h in hodiny %}
+                        <th class="">
+                            <strong>{{ h.poradi }}. hodina<br></strong>
+                         
+                            <small>{{ h.zacatek|date('H:i') }}
+                                -
+                                {{ h.konec|date('H:i') }}</small>
+                     
+                        </th>
+                    {% endfor %}
+                </thead>
+                {% for denId, denNazev in nazvyDnu %}
+ 
+                    {% set jeDnes = (aktualniDen == denId) %}
+            
+                    <tr {{ jeDnes ? "class='today'" : '' }}>
+            
+                        <th>
+                            {{ denNazev }}<br>
+                            <small style="font-weight: normal; color: #555;">{{ datumyTydne[denId] }}</small>
+                        </th>
+
+        
+                        {% for poradi in 0..13 %}
+                            {% set cell = matrix[denId][poradi] %}
+                    
+                            {% if cell is null %}
+                       
+                                <td></td>
+                            {% elseif not cell.skip %}
+                                {% set lesson = cell.lesson %}
+                                {% set isPrednaska = (lesson.type == 'Přednáška') %}
+                        
+                                <td colspan="{{ cell.span }}">
+                                 
+                                    <a href="{{ cell.lesson.moodle ?? '' }}">
+               
+                                        <div
+                                            class="lesson-card  {{ isPrednaska ? "prednaska" : "cviceni" }}"
+                                            data-fullname="{{ cell.lesson.longName ?? '' }}"
+                                            data-day-num="{{ denId }}"
+                                            data-start="{{ cell.lesson.timeStart|date('H:i') }}"
+                                            data-end="{{ cell.lesson.timeEnd|date('H:i') }}"
+                                            data-onetime="{{ cell.lesson.isTemporary ? '1' : '0' }}"
+                                            data-id="{{ cell.lesson.id }}"
+                                        >
+                                            <div class="lesson-title">{{ cell.lesson.name }}</div>
+                                            <div class="lesson-time">{{ lesson.timeStart|date("H:i") }} - {{ lesson.timeEnd|date("H:i") }}</div>
+                                            <div class="lesson-meta">
+                                                <a href="https://nav.vspj.cz" class="rozvrh"><strong>{{ cell.lesson.room }}</strong></a> · {{ cell.lesson.teacher }}
+                                            </div>
+                                    
+                                    </a>
+                                    
+                    </div>
+                    </td>
+                {% endif %}
+
+            {% endfor %}
+            </tr>
+        {% endfor %}
+        </table>
+        <div class="smallView">
+            {% for denId, denNazev in nazvyDnu %}
+ 
+                {% set jeDnes = (aktualniDen == denId) %}
+                <div {{ jeDnes ? 'class=todayBox' }}>
+                    
+                
+                    <h2>{{ denNazev }}</h2>
+                    <h3>{{ datumyTydne[denId] }}</h3>
+                    {% for poradi in 0..13 %}
+                        {% set cell = matrix[denId][poradi] %}
+                        {% if cell is not null and not cell.skip %}
+                            {% set lesson = cell.lesson %}
+                            {% set isPrednaska = (lesson.type == 'Přednáška') %}
+                                 
+                            <a href="{{ cell.lesson.moodle ?? '' }}">
+               
+                                <div
+                                    class="lesson-card  {{ isPrednaska ? "prednaska" : "cviceni" }} {{ jeDnes ? 'today' : '' }}"
+                                    data-fullname="{{ cell.lesson.longName ?? '' }}"
+                                    data-day-num="{{ denId }}"
+                                    data-start="{{ cell.lesson.timeStart|date('H:i') }}"
+                                    data-end="{{ cell.lesson.timeEnd|date('H:i') }}"
+                                    data-onetime="{{ cell.lesson.isTemporary ? '1' : '0' }}"
+                                    data-id="{{ cell.lesson.id }}"
+                                >
+                               
+                                
+                                    <div class="lesson-title">{{ cell.lesson.name }}</div>
+                                    <div class="lesson-time">{{ lesson.timeStart|date("H:i") }} - {{ lesson.timeEnd|date("H:i") }}</div>
+                                    <div class="lesson-meta">
+                                        <a href="https://nav.vspj.cz" class="rozvrh"><strong>{{ cell.lesson.room }}</strong></a> · {{ cell.lesson.teacher }}
+                                    </div>
+                                </div>   
+                            </a>
+                                    
+                    
+                        {% endif %}
+
+                    {% endfor %}
+                </div> 
+            {% endfor %}
+        </div>
+    </div>
+    {# <div class="guide">
+            <h1>Úkoly, oznámení</h1>
+        </div> #}
+    </div>
+
+    <script>
+        const $tooltip = $("#lesson-tooltip");
+
+        $(document)
+            .on("mouseenter", ".lesson-card:not(.isEditing)", function () {
+                const fullName = $(this).data("fullname");
+                if (fullName) {
+                    $tooltip.text(fullName).show();
+                }
+            })
+            .on("mousemove", ".lesson-card:not(.isEditing)", function (e) {
+                $tooltip.css({
+                    left: e.clientX + 14 + "px",
+                    top: e.clientY + 14 + "px",
+                });
+            })
+            .on("mouseleave", ".lesson-card", function () {
+                $tooltip.hide();
+            });
+
+        function timeToMinutes(timeStr) {
+            const [h, m] = timeStr.split(":").map(Number);
+            return h * 60 + m;
+        }
+
+        function formatRemaining(mins) {
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            if (h > 0 && m > 0) return `Zbývá ${h}h ${m}m`;
+            if (h > 0) return `Zbývá ${h}h`;
+            return `Zbývá ${m}m`;
+        }
+
+        function updateLessonsProgress() {
+            const now = new Date();
+            const jsDay = now.getDay();
+            const nowMin = now.getHours() * 60 + now.getMinutes();
+
+            const isWeekend = jsDay === 0 || jsDay === 6;
+
+            document.querySelectorAll(".lesson-card[data-day-num]").forEach((card) => {
+                const day = parseInt(card.dataset.dayNum, 10);
+                const startMin = timeToMinutes(card.dataset.start);
+                const endMin = timeToMinutes(card.dataset.end);
+                const remEl = card.querySelector(".lesson-remaining");
+
+                card.classList.remove("is-current", "is-past");
+
+                if (isWeekend) {
+                    card.style.setProperty("--progress", "0%");
+                    if (remEl) remEl.textContent = "";
+                    return;
+                }
+
+                if (day === jsDay && nowMin >= endMin && card.dataset.onetime === "1") {
+                    if (!card.dataset.deleting) {
+                        card.dataset.deleting = "1"; // ať to setInterval nespamuje
+
+                        $.ajax({
+                            url: "/timetable/lesson/delete/" + card.dataset.id,
+                            type: "delete",
+                            success: function () {
+                                $(card).fadeOut(300, function () {
+                                    $(this).remove();
+                                });
+                            },
+                        });
+                    }
+                    return;
+                } else if (day < jsDay || (day === jsDay && nowMin >= endMin)) {
+                    card.style.setProperty("--progress", "100%");
+                    card.classList.add("is-past");
+                    if (remEl) remEl.textContent = "";
+                } else if (day === jsDay && nowMin >= startMin && nowMin < endMin) {
+                    // Právě probíhá -> spočítáme procenta a zbývající čas
+                    const pct = ((nowMin - startMin) / (endMin - startMin)) * 100;
+                    card.style.setProperty("--progress", `${pct.toFixed(1)}%`);
+                    card.classList.add("is-current");
+                    if (remEl) remEl.textContent = formatRemaining(endMin - nowMin);
+                } else {
+                    card.style.setProperty("--progress", "0%");
+                    if (remEl) remEl.textContent = "";
+                }
+            });
+        }
+        updateLessonsProgress();
+        setInterval(updateLessonsProgress, 30000);
+    </script>
+{% endblock %}

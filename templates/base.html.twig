@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}
+                {{ title }} | Rozvrh VŠPJ
+            {% endblock %}</title>
+        <link rel="icon" href="{{ asset('images/favicon-rozvrh-3.png') }}">
+        <script src="https://kit.fontawesome.com/e0452f8a6f.js" crossorigin="anonymous"></script>
+        <script src="https://unpkg.com/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+        <script src="https://unpkg.com/tippy.js@6.3.1/dist/tippy-bundle.umd.min.js"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        {% block stylesheets %}
+        {% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+
+        {% block script %}
+            
+        {% endblock %}
+        
+
+    </head>
+    <body data-theme="" data-turbo="false">
+        
+        
+        <header>
+            <h1 class="full">Snadná správa rozvrhu pro studenty VŠPJ</h1>
+            <h1 class="short">VŠPJ TM</h1>
+
+            <nav class="menu">
+                <ul>
+
+                    {% if not app.user %}
+                        <p>Nepřihlášen</p>
+                    {% else %}
+                        <li class="dropdown">
+                            <a href="#" class="dropdown-toggle"><img src="{{ asset('images/user/' ~ app.user.username ~ '.jpeg') }}" class="profile-photo" alt="Profilovka" onerror="this.src='{{ asset('images/user/def.png') }}';">{{ app.user.username }}</a>
+
+
+                            <ul class="submenu">
+                                <li>
+                                    <a href="/user/profile">
+                                        Můj profil
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ path('app_logout') }}" id="logout">
+                                        Odhlásit se
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="/">Úvod</a>
+                        </li>
+                        <li>
+                            <a href="{{ path('timetable_create') }}">
+                                Nový rozvrh/předměty
+                            </a>
+                        </li> 
+                        <li>
+                            <a href="{{ path('timetable_edit') }}">
+                                Editovat rozvrh
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('timetable_archive') }}">
+                                Archivní rozvrhy
+                            </a>
+                        </li>
+                        {# <li>
+                            <a href="{{ path('app_download') }}">
+                                <img src="{{ asset('images/android.png') }}"/>Stáhnout mobilní aplikaci
+                            </a>
+                        </li> #}
+                        <li>
+                            <a href="{{ path('app_docs') }}">
+                                Dokumentace k projektu
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('contacts') }}">
+                                Kontakty
+                            </a>
+                        </li>
+
+                    {% endif %}
+                </ul>
+                <a id="toggleMenu"><i class="fa-solid fa-bars hamburger icon"></i></a> 
+            </nav>
+        </header>
+
+        {% block body %}{% endblock %}
+        <script >
+            $(document).ready(function () {
+                $("#toggleMenu").click(function () {
+                    $(".menu ul").toggleClass("show");
+                });
+            });
+            tippy("[data-tippy-content]", {
+                allowHTML: true,
+            });
+        </script>
+
+    </body>
+</html>
