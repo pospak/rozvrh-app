@@ -120,4 +120,12 @@ class MainController extends AbstractController
             'name'=>'Michal Pospíšil (APIN)'
         ]);
     }
+
+    #[Route(path:'/docs', name:'app_docs')]
+    public function docs() : Response {
+        
+        return $this->render("docs.html.twig",[
+            "title"=>"Dokumentace"
+        ]);
+    }
 }

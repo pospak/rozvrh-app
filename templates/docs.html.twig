@@ -4,28 +4,60 @@
 {% block body %}
 
     <div class="formContainer">
-        <div>
+        <div class="center">
             <h1>
                 Dokumentace k projektu
             </h1>
             <div id="accordion">
                
                
-                <h3 class="sectionHeader">
+                <h3 class="sectionHeader" id="first">
                     O projektu
                 </h3>
                
                 <div class="section">
-                    
+                    Tento projekt vznikl jako praktická odpověď na každodenní potřebu mít školní rozvrh rychle a přehledně po ruce – ať už na počítači, nebo v mobilu. <br><br>Ačkoliv oficiální školní informační systém plní svoji funkci jako centrální zdroj dat, v oblasti uživatelské přívětivosti, moderního vzhledu a zejména čitelnosti na mobilních zařízeních má stále značné rezervy. <br> Cílem proto nebylo IS nahradit, ale postavit nad jeho daty čisté, rychlé a studentům přizpůsobené rozhraní.
+                    <br><br>
+                    Vývoj aplikace začal v září 2026 jako volnočasový projekt. Postupně se však původní myšlenka jednoduchého zobrazovače rozrostla v plnohodnotnou webovou aplikaci pro správu rozvrhu, která odpovídala požadavkům závěrečné práce a kterou sám aktivně používám a plánuji ji využívat i v nadcházejících semestrech.
+                    <br><br>
+                    Hlavní cíle, které jsem si při návrhu stanovil: <br><br>
+                    <ul>
+                        <li><b>- Okamžitý přehled:</b> Na první pohled vidět aktuální den, právě probíhající hodinu, kolik z ní zbývá a co mě ještě do konce týdne čeká.</li>
+                        <li><b>- Minimální tření při zadávání dat:</b> Možnost jednorázově naimportovat rozvrh přímo z ISu a následně si ho bez bolesti upravovat (přidávat jednorázové termíny, přesouvat hodiny přetahováním nebo si k nim ukládat odkazy na Moodle).</li>
+                        <li><b>- Použitelnost na mobilu i desktopu:</b> Plnohodnotná mřížka pro velké obrazovky a čisté kartové zobrazení pro telefony, bez nutnosti zoomovat a posouvat tabulku do stran.</li>
+                    </ul>
                 </div>
 
 
-                <h3 class="sectionHeader">
+                <h3 class="sectionHeader" id="fce">
                     Funkce aplikace
                 </h3>
                
                 <div class="section">
-                
+                    <h4>Správa a úprava rozvrhu</h4><br>
+                    <h5>Import ze školního IS:</h5> Uživatel nemusí rozvrh přepisovat ručně. Aplikace umí naimportovat vyučovací hodiny z ISu najednou, přičemž před uložením nových dat automaticky vyčistí původní záznamy v daném rozvrhu, aby nedocházelo k duplicitám. <br><br>
+                    <h5>
+                        Kompletní CRUD správa hodin:
+                    </h5>
+                    Každou hodinu lze kdykoliv ručně přidat přes formulář, upravit přímo v kartě (inline editace bez nutnosti překlikávat na jinou stránku) nebo ji jedním kliknutím smazat. <br><br>
+
+                    <h5>
+                        Přesouvání metodou Drag & Drop:
+                    </h5>  V editačním režimu lze hodiny libovolně přetahovat myší po mřížce mezi dny i časy. Logika na backendu hlídá konec dne i časové kolize s ostatními předměty a podporuje i posun vícekreditových bloků (např. dvouhodinovky) o jedinou hodinu vedle. <br><br>
+
+                    <h5>Archivní rozvrhy:</h5> Starší semestry se nemažou – neaktivní rozvrhy zůstávají přístupné v samostatné sekci Archivu pro zpětné dohledání. <br><br>
+
+                    <h4>Chytré funkce pro každodenní používání</h4><br>
+                    <h5>Živý průběh týdne a odpočet:</h5>  Aplikace v reálném čase sleduje aktuální den a čas. Přes probíhající hodinu postupně přechází vizuální překryv podle uplynulého času a uvnitř karty se zobrazuje odpočet (např. „Zbývá 1h 20m“). Již proběhlé hodiny zůstávají utlumené až do víkendu, kdy se zobrazení automaticky vyresetuje na nový týden. <br><br>
+
+                    <h5>Jednorázové hodiny:</h5> Při ručním přidávání lze hodinu označit jako jednorázovou (ideální pro zápočtové testy, zkoušky nebo náhradu docházky). Jakmile taková hodina v daný den skončí, aplikace ji sama odstraní z databáze. <br><br>
+                    <h5>Rychlé detaily na jedno najetí či kliknutí:</h5>
+                    Aby mřížka zůstala kompaktní, karty zobrazují jen zkratku předmětu, zatímco plný název se zobrazí v plovoucím tooltipu sledujícím kurzor myši. Pokud má hodina vyplněný odkaz na Moodle, celá karta slouží jako přímý proklik do příslušného kurzu. <br><br>
+
+                    <h4>Uživatelský komfort a účet</h4><br>
+                    <h5>Responzivní zobrazení:</h5> Na počítači se rozvrh vykresluje jako klasická týdenní mřížka (0. až 13. hodina), na mobilních zařízeních se automaticky přepíná do přehledného vertikálního seznamu karet rozděleného podle dnů. <br><br>
+
+                    <h5>Správa účtu:</h5> Každý uživatel má vlastní izolovaná data pod svým přihlášením a v sekci profilu si může bezpečně změnit heslo <br>
                 </div>
 
  
@@ -34,7 +66,27 @@
                 </h3>
 
                 <div class="section">
+                    Aplikace je postavena na PHP frameworku Symfony s využitím Doctrine ORM pro komunikaci s databází MariaDB. O vykreslování pohledů se stará šablonovací systém Twig, zatímco interaktivní prvky na frontendu (Drag & Drop, inline editace, plovoucí tooltipy a živý odpočet hodin) řeší kombinace JavaScriptu / jQuery a AJAX požadavků na dedikované JSON endpointy.
+                    
+                    <h4>Databázový model</h4>
+                    Datová vrstva stojí na čtyřech hlavních entitách: <br>
 
+                    <b>User –</b> Uchovává přihlašovací údaje a profil uživatele. Každý uživatel má svá data přísně oddělená. <br>
+
+                    <b>Timetable –</b> Reprezentuje konkrétní rozvrh (např. Zimní semestr 2026/2027) vázaný přímo na svého vlastníka (User). Obsahuje příznak isActive, který odděluje aktuálně zobrazený rozvrh od rozvrhů v archivu. <br>
+
+                    <b>Lessons –</b> Jednotlivé vyučovací hodiny patřící pod konkrétní rozvrh (Timetable). Kromě povinných údajů (zkratka předmětu, den, čas začátku a konce, místnost, vyučující, typ výuky) obsahuje i volitelné (nullable) atributy pro plný název předmětu, odkaz na Moodle a příznak jednorázové hodiny (isOneTime). <br>
+
+                    <b>Hodina –</b> Číselník vyučovacích bloků (0. až 13. hodina) s přesnými časy začátku a konce. Slouží pro vykreslování mřížky i pro přepočet časů při přetahování hodin metodou Drag & Drop.
+
+                    <h5>Poznámka k návrhu modelu:</h5> Hierarchie User → Timetable → Lessons drží čistý a srozumitelný doménový model. Název semestru je v entitě Timetable záměrně uložen jako textový atribut namísto samostatného číselníku Semester – v rámci rozsahu projektu to zjednodušuje správu a import, přičemž při budoucím rozšíření lze tuto vazbu snadno normalizovat. 
+
+                    <h4>Bezpečnost a stabilita</h4> <br>
+                    <h5>Autorizace na úrovni dat:</h5> Všechny operace měnící data – včetně AJAX endpointů pro inline editaci, mazání a přesouvání hodin – na backendu ověřují, zda daná hodina skutečně patří rozvrhu aktuálně přihlášeného uživatele. <br>
+
+                    <h5>Správa hesel:<h5> Ověřování i ukládání hesel probíhá výhradně přes vestavěný UserPasswordHasherInterface ze Symfony Security. <br>
+
+                            <h5>Stabilita sessions:</h5> Pro zamezení nečekanému odhlašování na produkčním serveru jsou PHP sessions ukládány do dedikované složky projektu s explicitně nastavenou dobou platnosti a zabezpečenou cookie (cookie_secure, cookie_samesite). <br>
                 </div>
                 
                 
@@ -47,7 +99,7 @@
                 </div>
 
 
-                <h3 class="sectionHeader">
+                <h3 class="sectionHeader" id="last">
                     Budoucí rozvoj a zdrojový kód
                 </h3>
 
@@ -55,7 +107,7 @@
 
                 </div>
 
-
+                
             </div>
         </div>
     </div>
