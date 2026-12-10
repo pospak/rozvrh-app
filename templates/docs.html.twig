@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+
+
+{% block body %}
+
+    <div class="formContainer">
+        <div>
+            <h1>
+                Dokumentace k projektu
+            </h1>
+            <div id="accordion">
+               
+               
+                <h3 class="sectionHeader">
+                    O projektu
+                </h3>
+               
+                <div class="section">
+                    
+                </div>
+
+
+                <h3 class="sectionHeader">
+                    Funkce aplikace
+                </h3>
+               
+                <div class="section">
+                
+                </div>
+
+ 
+                <h3 class="sectionHeader">
+                    Architektura a databáze
+                </h3>
+
+                <div class="section">
+
+                </div>
+                
+                
+                <h3 class="sectionHeader">
+                    Výzvy při vývoji
+                </h3>
+
+                <div class="section">
+                    Přesvědčit se k práci🙃
+                </div>
+
+
+                <h3 class="sectionHeader">
+                    Budoucí rozvoj a zdrojový kód
+                </h3>
+
+                <div class="section">
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+    <script>
+        $(function () {
+            $("#accordion").accordion();
+        });
+    </script>
+
+
+    {# 
+    
+
+Krátce: k čemu aplikace slouží (přehledná správa rozvrhu pro studenty VŠPJ, čitelná na desktopu i na mobilu) a jakej problém řeší oproti klasickýmu ISu.
+
+
+
+Import a správa rozvrhu: automatický natažení z ISu (s pročištěním předchozích dat), ruční přidávání, inline editace i mazání hodin.
+
+Drag & Drop: přesouvání hodin přímo v mřížce (včetně detekce kolizí a posunu dvouhodinovek o jeden blok).
+
+Chytrý detaily pro běžný používání: vizuální průběh týdne a odpočet aktuální hodiny, jednorázový hodiny s automatickým smazáním po skončení, plovoucí tooltip s celým názvem předmětu, přímý proklik do Moodlu, archivní rozvrhy a správa profilu (změna hesla).
+
+
+
+Stručnej popis hierarchie User → Timetable → Lessons + číselník Hodina (časy bloků 0–13).
+
+Obhajoba návrhu: přesně sem hoď tu větu, co jsme ladili – proč je Timetable vázanej přímo na uživatele (čistej doménovej model) a že drobnou textovou redundanci názvu semestru jsi vědomě nechal kvůli rozsahu projektu (s tím, že do budoucna by se jen vytáhl číselník Semester).
+
+Bezpečnost: kontrola vlastníka u všech CRUD/AJAX operací, hashování hesel přes Symfony UserPasswordHasherInterface, ochrana sessions.
+
+ (učitelé tuhle sekci milujou)
+
+Vykreslování colspan buněk v tabulce a přepočet pozice kurzoru při přetahování dvouhodinovky přes sebe samu.
+
+Převod desktopový mřížky do čitelný mobilní verze.
+
+Ladění Symfony Turbo cache a expirace PHP sessions na produkčním serveru.
+
+
+
+Plány do další verze (oddělení entity Předmět pro panel Úkoly & Oznámení, dotažení Android aplikace – klidně zmiň, že to chceš reálně používat i dál).
+
+Velký tlačítko / odkaz na GitHub repozitář.
+    
+     #}
+{% endblock %}
