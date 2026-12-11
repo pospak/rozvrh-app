@@ -7,7 +7,7 @@ Webová aplikace pro přehlednou správu školního rozvrhu studentů VŠPJ post
 
 ## Použité technologie
 
-* **Backend:** PHP 8.x, Symfony, Doctrine ORM
+* **Backend:** PHP 8.x, Symfony v8.1, Doctrine ORM v3.3
 * **Databáze:** MariaDB
 * **Frontend:** Twig, CSS3, JavaScript / jQuery (AJAX, HTML5 Drag & Drop)
 
@@ -24,6 +24,6 @@ Webová aplikace pro přehlednou správu školního rozvrhu studentů VŠPJ post
 
 1. **Naklonování repozitáře a instalace závislostí:**
    ```bash
-   git clone <URL_TVEHO_REPA>
-   cd <NAZEV_SLOZKY>
+   git clone https://github.com/pospak/rozvrh-app
+   cd rozvrh-app
    composer install
