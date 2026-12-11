@@ -107,7 +107,7 @@
                 </div>
 
 
-                <h3 class="sectionHeader" id="last">
+                <h3 class="sectionHeader">
                     Budoucí rozvoj a zdrojový kód
                 </h3>
 
@@ -121,10 +121,29 @@
 
                     <b>- Lepší práce s jednorázovými událostmi:</b> Ukládání konkrétního kalendářního data u jednorázových hodin, aby bylo možné plánovat testy a zkoušky i několik týdnů dopředu s přesným automatickým úklidem po jejich skončení.<br><br>
                     <h4>Zdrojový kód</h4>
-                    Kompletní zdrojový kód aplikace je veřejně dostupný na <button type="submit" onclick="window.location.href='https://github.com/pospak/rozvrh-app'">GitHubu</button>
+                    Kompletní zdrojový kód aplikace je veřejně dostupný na <button type="submit" onclick="window.location.href='https://github.com/pospak/rozvrh-app'">GitHubu</button><br><br>
+
+                    <b>*Poznámka o využití AI v projektu:</b> Při realizaci projektu byla využívána umělá inteligence (AI) pro účely inspirace, rozšiřování obzorů v tématu a pokročilejší debugování chyb. 
                 </div>
 
-                
+                <h3 class="sectionHeader" id="last">
+                    Licence a podmínky
+                </h3>
+                <div class="section">
+                    <h4>
+                        Open Source
+                    </h4>
+                    Kód je dostupný pro úpravu a vlastní použítí ve výše zmíněném GitHub repozitáři <br><br>
+                    <h4>
+                        Podmínky používání
+                    </h4>
+                    <p>
+                        Projekt lze libovolně používat a distribuovat s <b>povinností zmínky autora</b> s vyjímkou <b>komerčního použití</b>
+                    </p><br><br>
+                    <h5>
+                        Vytvořil <a href="{{path("contacts")}}">Michal Pospíšil</a> &copy; 2026
+                    </h5>
+                </div>
             </div>
         </div>
     </div>
@@ -133,42 +152,4 @@
             $("#accordion").accordion();
         });
     </script>
-
-
-    {# 
-    
-
-Krátce: k čemu aplikace slouží (přehledná správa rozvrhu pro studenty VŠPJ, čitelná na desktopu i na mobilu) a jakej problém řeší oproti klasickýmu ISu.
-
-
-
-Import a správa rozvrhu: automatický natažení z ISu (s pročištěním předchozích dat), ruční přidávání, inline editace i mazání hodin.
-
-Drag & Drop: přesouvání hodin přímo v mřížce (včetně detekce kolizí a posunu dvouhodinovek o jeden blok).
-
-Chytrý detaily pro běžný používání: vizuální průběh týdne a odpočet aktuální hodiny, jednorázový hodiny s automatickým smazáním po skončení, plovoucí tooltip s celým názvem předmětu, přímý proklik do Moodlu, archivní rozvrhy a správa profilu (změna hesla).
-
-
-
-Stručnej popis hierarchie User → Timetable → Lessons + číselník Hodina (časy bloků 0–13).
-
-Obhajoba návrhu: přesně sem hoď tu větu, co jsme ladili – proč je Timetable vázanej přímo na uživatele (čistej doménovej model) a že drobnou textovou redundanci názvu semestru jsi vědomě nechal kvůli rozsahu projektu (s tím, že do budoucna by se jen vytáhl číselník Semester).
-
-Bezpečnost: kontrola vlastníka u všech CRUD/AJAX operací, hashování hesel přes Symfony UserPasswordHasherInterface, ochrana sessions.
-
- (učitelé tuhle sekci milujou)
-
-Vykreslování colspan buněk v tabulce a přepočet pozice kurzoru při přetahování dvouhodinovky přes sebe samu.
-
-Převod desktopový mřížky do čitelný mobilní verze.
-
-Ladění Symfony Turbo cache a expirace PHP sessions na produkčním serveru.
-
-
-
-Plány do další verze (oddělení entity Předmět pro panel Úkoly & Oznámení, dotažení Android aplikace – klidně zmiň, že to chceš reálně používat i dál).
-
-Velký tlačítko / odkaz na GitHub repozitář.
-    
-     #}
 {% endblock %}
