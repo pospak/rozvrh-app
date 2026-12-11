@@ -2,7 +2,7 @@
 
 Webová aplikace pro přehlednou správu školního rozvrhu studentů VŠPJ postavená na frameworku **Symfony**. Slouží jako moderní a mobilně přívětivá nadstavba nad daty ze školního ISu s podporou importu, inline editace, Drag & Drop přesouvání hodin a živého sledování průběhu výuky.
 
-* **['https://rozvrh.pospak.me']('Odkaz na projekt') :** 
+* **['Odkaz na projekt']('Odkaz na projekt') :** že by naopak? 
 * **Uživatelská a projektová dokumentace:** https://rozvrh.pospak.me/docs.
 
 ## Použité technologie
