@@ -68,25 +68,25 @@
                 <div class="section">
                     Aplikace je postavena na PHP frameworku Symfony s využitím Doctrine ORM pro komunikaci s databází MariaDB. O vykreslování pohledů se stará šablonovací systém Twig, zatímco interaktivní prvky na frontendu (Drag & Drop, inline editace, plovoucí tooltipy a živý odpočet hodin) řeší kombinace JavaScriptu / jQuery a AJAX požadavků na dedikované JSON endpointy.
                     
-                    <h4>Databázový model</h4>
+                    <h4>Databázový model</h4><br>
                     Datová vrstva stojí na čtyřech hlavních entitách: <br>
 
-                    <b>User –</b> Uchovává přihlašovací údaje a profil uživatele. Každý uživatel má svá data přísně oddělená. <br>
+                    <b>User –</b> Uchovává přihlašovací údaje a profil uživatele. Každý uživatel má svá data přísně oddělená. <br><br>
 
-                    <b>Timetable –</b> Reprezentuje konkrétní rozvrh (např. Zimní semestr 2026/2027) vázaný přímo na svého vlastníka (User). Obsahuje příznak isActive, který odděluje aktuálně zobrazený rozvrh od rozvrhů v archivu. <br>
+                    <b>Timetable –</b> Reprezentuje konkrétní rozvrh (např. Zimní semestr 2026/2027) vázaný přímo na svého vlastníka (User). Obsahuje příznak isActive, který odděluje aktuálně zobrazený rozvrh od rozvrhů v archivu. <br><br>
 
-                    <b>Lessons –</b> Jednotlivé vyučovací hodiny patřící pod konkrétní rozvrh (Timetable). Kromě povinných údajů (zkratka předmětu, den, čas začátku a konce, místnost, vyučující, typ výuky) obsahuje i volitelné (nullable) atributy pro plný název předmětu, odkaz na Moodle a příznak jednorázové hodiny (isOneTime). <br>
+                    <b>Lessons –</b> Jednotlivé vyučovací hodiny patřící pod konkrétní rozvrh (Timetable). Kromě povinných údajů (zkratka předmětu, den, čas začátku a konce, místnost, vyučující, typ výuky) obsahuje i volitelné (nullable) atributy pro plný název předmětu, odkaz na Moodle a příznak jednorázové hodiny (isTemporary). {# tu ten jazyk nějak nejazykuje🤔 #} <br><br>
 
-                    <b>Hodina –</b> Číselník vyučovacích bloků (0. až 13. hodina) s přesnými časy začátku a konce. Slouží pro vykreslování mřížky i pro přepočet časů při přetahování hodin metodou Drag & Drop.
+                    <b>Hodina –</b> Číselník vyučovacích bloků (0. až 13. hodina) s přesnými časy začátku a konce. Slouží pro vykreslování mřížky i pro přepočet časů při přetahování hodin metodou Drag & Drop. <br><br>
 
-                    <h5>Poznámka k návrhu modelu:</h5> Hierarchie User → Timetable → Lessons drží čistý a srozumitelný doménový model. Název semestru je v entitě Timetable záměrně uložen jako textový atribut namísto samostatného číselníku Semester – v rámci rozsahu projektu to zjednodušuje správu a import, přičemž při budoucím rozšíření lze tuto vazbu snadno normalizovat. 
+                    <h5>Poznámka k návrhu modelu:</h5> Hierarchie User → Timetable → Lessons drží čistý a srozumitelný doménový model. Název semestru je v entitě Timetable záměrně uložen jako textový atribut namísto samostatného číselníku Semester – v rámci rozsahu projektu to zjednodušuje správu a import, přičemž při budoucím rozšíření lze tuto vazbu snadno normalizovat. <br><br>
 
-                    <h4>Bezpečnost a stabilita</h4> <br>
-                    <h5>Autorizace na úrovni dat:</h5> Všechny operace měnící data – včetně AJAX endpointů pro inline editaci, mazání a přesouvání hodin – na backendu ověřují, zda daná hodina skutečně patří rozvrhu aktuálně přihlášeného uživatele. <br>
+                    <h4>Bezpečnost a stabilita</h4><br>
+                    <h5>Autorizace na úrovni dat:</h5> Všechny operace měnící data – včetně AJAX endpointů pro inline editaci, mazání a přesouvání hodin – na backendu ověřují, zda daná hodina skutečně patří rozvrhu aktuálně přihlášeného uživatele. <br><br>
 
-                    <h5>Správa hesel:<h5> Ověřování i ukládání hesel probíhá výhradně přes vestavěný UserPasswordHasherInterface ze Symfony Security. <br>
+                    <h5>Správa hesel:</h5> Ověřování i ukládání hesel probíhá výhradně přes vestavěný UserPasswordHasherInterface ze Symfony Security. <br><br>
 
-                            <h5>Stabilita sessions:</h5> Pro zamezení nečekanému odhlašování na produkčním serveru jsou PHP sessions ukládány do dedikované složky projektu s explicitně nastavenou dobou platnosti a zabezpečenou cookie (cookie_secure, cookie_samesite). <br>
+                    <h5>Stabilita sessions:</h5> Pro zamezení nečekanému odhlašování na produkčním serveru jsou PHP sessions ukládány do dedikované složky projektu s explicitně nastavenou dobou platnosti a zabezpečenou cookie (cookie_secure, cookie_samesite). <br><br>
                 </div>
                 
                 
@@ -95,7 +95,15 @@
                 </h3>
 
                 <div class="section">
-                    Přesvědčit se k práci🙃
+                    Během vývoje se objevilo několik technických problémů, které se na první pohled zdály triviální, ale v praxi vyžadovaly hlubší zásah do návrhu: <br><br>
+
+                    <b>Přetahování (Drag & Drop) u více-blokových hodin (colspan):</b> V HTML tabulce zabírá například dvouhodinovka jedinou buňku &lt;td&gt; s atributem colspan="2". Pokud chtěl uživatel takovou hodinu posunout jen o jeden vyučovací blok doprava, cílová buňka v DOMu fyzicky neexistovala – tvořila jen pravou polovinu původní buňky. Řešením bylo povolit puštění karty na sebe samu a podle přesné horizontální pozice kurzoru vůči šířce buňky vypočítat posun bloku. Finální kontrolu překryvů s ostatními hodinami a přetečení konce dne pak bezpečně hlídá backend. <br><br>
+
+                    <b>Čitelnost na mobilních zařízeních:</b> Klasická 14sloupcová tabulka (0. až 13. hodina) je na displeji telefonu prakticky nepoužitelná. Místo pouhého horizontálního scrollování vznikla dedikovaná mobilní varianta rozvrhu, která stejná data vykresluje jako vertikální seznam karet rozdělený podle dnů, přičemž sdílí stejnou logiku pro živý průběh a odpočet hodin.<br><br>
+
+                    <b>Stabilita sessions a cache na produkčním serveru:</b> Při nasazení se projevovaly dva nepříjemné UX problémy – po kliknutí v menu se občas na zlomek vteřiny či do obnovení stránky zobrazovala starší data (způsobeno lokální cache v Symfony UX Turbo) a uživatelské přihlášení nepravidelně vypršelo kvůli systémovému pročišťování PHP sessions na Linuxu. Problém vyřešilo vypnutí Turbo cache pro dynamické pohledy a přesměrování ukládání sessions do dedikované složky projektu (var/sessions) s explicitně nastavenou dobou platnosti.<br><br>
+
+                    <b>Duplicity při opakovaném importu a práce s daty:</b> Při testování importu ze školního ISu se ukázalo, že opakovaný import přidával nové záznamy k původním, což na frontendu nebylo na první pohled vidět (karty se překrývaly), ale zbytečně to plnilo databázi. Do importovací rutiny byl proto doplněn hromadný DELETE přes Doctrine QueryBuilder před každým novým zápisem. Podobně nenápadnou chybou byl výpočet kalendářních dnů v týdnu přes mutabilní DateTime, který v cyklu kumuloval posun dnů – přechod na DateTimeImmutable chybu čistě odstranil.
                 </div>
 
 
@@ -104,7 +112,16 @@
                 </h3>
 
                 <div class="section">
+                    <h4>Budoucí rozvoj</h4>
+                    Ačkoliv aplikace v současné podobě pokrývá všechny základní potřeby pro každodenní správu rozvrhu, projekt nevnímám jako definitivně uzavřený. Plánuji jej aktivně používat i v dalších semestrech a postupně rozšiřovat o další funkce:<br><br>
 
+                    <b>- Mobilní aplikace pro Android:</b> Hlavním cílem do budoucna je dotažení rozpracované nativní Android aplikace napojené na již funkční API tohoto webu, která by umožnila offline přístup k rozvrhu, widget na plochu a notifikace před začátkem výuky.<br><br>
+
+                    <b>- Rozšíření datového modelu:</b> K entitě Lessons napojit novou entitu Subjects, což umožní komplexnější správu školní agendy, jako například možnost přidávat poznámky, úkoly, přidat informační evidenci docházky a podobně.<br><br>
+
+                    <b>- Lepší práce s jednorázovými událostmi:</b> Ukládání konkrétního kalendářního data u jednorázových hodin, aby bylo možné plánovat testy a zkoušky i několik týdnů dopředu s přesným automatickým úklidem po jejich skončení.<br><br>
+                    <h4>Zdrojový kód</h4>
+                    Kompletní zdrojový kód aplikace je veřejně dostupný na <button type="submit" onclick="window.location.href='https://github.com/pospak/rozvrh-app'">GitHubu</button>
                 </div>
 
                 

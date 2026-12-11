@@ -135,7 +135,7 @@
 
                 const $card = $(this).closest(".lesson-card");
                 const idx = $card.data("index");
-                const url = `/timetable/lesson/delete/${lessons[idx].id}`
+                const url = `/timetable/lesson/delete/${lessons[Number(idx)].id}`
                 console.log(url)
                 $.ajax({
                     url: url,
