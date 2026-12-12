@@ -13,7 +13,7 @@ Webová aplikace pro přehlednou správu školního rozvrhu studentů VŠPJ post
 
 ## Struktura projektu
 
-* `src/Entity/` – Databázové entity (`User`, `Timetable`, `Lessons`, `Hodina`).
+* `src/Entity/` – Databázové entity (`User`, `Timetable`, `Lessons`, `Hodina`, `Semestr`).
 * `src/Controller/` – Řízení pohledů (hlavní rozvrh, archiv, profil, dokumentace), import z ISu a zabezpečené AJAX endpointy pro CRUD operace a Drag & Drop (`edit`, `delete`, `move`).
 * `src/Repository/` – Doctrine repozitáře pro dotazování do databáze.
 * `templates/` – Twig šablony (základní layout, desktopová mřížka i mobilní kartové zobrazení, formuláře, profil).
